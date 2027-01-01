@@ -25,7 +25,8 @@ async function issue(user: IUser, res: Response) {
   const refreshToken = jwt.sign({ sub: user.id, jti, type: "refresh" }, env.JWT_REFRESH_SECRET, { expiresIn: "7d" });
   const expires = new Date(Date.now() + 7 * 86400 * 1000);
   await RefreshTokenModel.create({ userId: user._id, jti, tokenHash: hash(refreshToken), expiresAt: expires });
-  res.cookie(COOKIE, refreshToken, { httpOnly: true, sameSite: "lax", secure: env.COOKIE_SECURE, path: "/api/auth", expires });
+  const sameSite = (process.env.COOKIE_SAMESITE as "lax" | "none" | "strict") || "lax";
+  res.cookie(COOKIE, refreshToken, { httpOnly: true, sameSite, secure: sameSite === "none" || env.COOKIE_SECURE, path: "/api/auth", expires });
   return { accessToken, user: user.toPublicJSON() };
 }
 
