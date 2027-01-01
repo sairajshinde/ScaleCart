@@ -1,2 +1,58 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Warm Espresso / Coffee / Patisserie Palette
+ * Core tokens: #4F1904, #762C0A, #A75A38, #F0E8DA, #E7B97F
+ */
+@theme {
+  --color-white: #fbf7ef;
+
+  --color-slate-50: #f0e8da;
+  --color-slate-100: #eadec9;
+  --color-slate-200: #dfd0b6;
+  --color-slate-300: #e7b97f;
+  --color-slate-400: #a75a38;
+  --color-slate-500: #874728;
+  --color-slate-600: #762c0a;
+  --color-slate-700: #602207;
+  --color-slate-800: #4f1904;
+  --color-slate-900: #331103;
+  --color-slate-950: #1f0a03;
+
+  --color-violet-50: #f6efe2;
+  --color-violet-100: #f0e8da;
+  --color-violet-200: #ebd1ab;
+  --color-violet-300: #e7b97f;
+  --color-violet-400: #e7b97f;
+  --color-violet-500: #a75a38;
+  --color-violet-600: #762c0a;
+  --color-violet-700: #4f1904;
+  --color-violet-800: #3d1303;
+  --color-violet-900: #2e0f03;
+  --color-violet-950: #1f0a03;
+
+  --color-indigo-50: #f6efe2;
+  --color-indigo-600: #762c0a;
+  --color-indigo-700: #4f1904;
+
+  --color-amber-400: #e7b97f;
+  --color-amber-500: #e7b97f;
+
+  --color-emerald-100: #e7b97f;
+  --color-emerald-300: #e7b97f;
+  --color-emerald-400: #e7b97f;
+  --color-emerald-800: #4f1904;
+  --color-emerald-900: #4f1904;
+}
+
+@layer base {
+  body {
+    background-color: #f0e8da;
+    color: #4f1904;
+  }
+  .dark body,
+  html.dark body {
+    background-color: #1f0a03;
+    color: #f0e8da;
+  }
+}
