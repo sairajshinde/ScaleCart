@@ -23,3 +23,29 @@ export function createApp() {
   app.use(errorHandler);
   return app;
 }
+
+const serverlessApp = express();
+let initPromise: Promise<void> | null = null;
+async function ensureConnected(): Promise<void> {
+  if (!initPromise) {
+    initPromise = (async () => {
+      const { connectDB, connectRedis } = await import("./config");
+      await connectDB();
+      await connectRedis();
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
+}
+serverlessApp.use((req, _res, next) => {
+  ensureConnected()
+    .then(() => next())
+    .catch((err) => {
+      if (req.path === "/api/health" || req.path.startsWith("/api-docs")) return next();
+      return next(err);
+    });
+});
+serverlessApp.use(createApp());
+export default serverlessApp;
