@@ -1,0 +1,262 @@
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950">
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button type="button" (click)="view.set('shop')" class="flex items-center gap-2.5 cursor-pointer">
+        <div class="h-9 w-9 rounded-xl bg-violet-600 text-white flex items-center justify-center">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+        </div>
+        <span class="text-lg font-bold tracking-tight">ScaleCart</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          (click)="toggleTheme()"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+          aria-label="Toggle theme"
+        >
+          @if (dark()) {
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+          } @else {
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+          }
+        </button>
+
+        @if (user(); as u) {
+          <button
+            type="button"
+            (click)="view.set(view() === 'shop' ? 'orders' : 'shop')"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium inline-flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15" /><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+            {{ view() === 'shop' ? 'Orders (' + orders().length + ')' : 'Catalog' }}
+          </button>
+          <button
+            type="button"
+            (click)="cartOpen.set(true)"
+            class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold inline-flex items-center gap-1.5"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>
+            {{ cartCount() }}
+          </button>
+          <button
+            type="button"
+            (click)="signOut()"
+            class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            [title]="'Sign out (' + u.name + ')'"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
+          </button>
+        } @else {
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              (click)="signIn('customer@scalecart.io', 'Password123!')"
+              class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold"
+            >
+              Demo Customer
+            </button>
+            <button
+              type="button"
+              (click)="signIn('admin@scalecart.io', 'Password123!')"
+              class="px-3 py-1.5 rounded-xl border border-violet-300 dark:border-violet-700 text-xs font-semibold hover:bg-violet-50 dark:hover:bg-violet-950/40"
+            >
+              Demo Admin
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    @if (!user()) {
+      <section class="rounded-2xl bg-gradient-to-r from-violet-700 to-indigo-700 text-white p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold">Flash-Sale Tech Storefront</h1>
+          <p class="text-violet-100 text-sm mt-1">
+            Atomic stock reservation prevents overselling during peak traffic spikes.
+          </p>
+        </div>
+        <form (ngSubmit)="signIn(email, password)" class="flex flex-wrap gap-2">
+          <input
+            name="email"
+            [(ngModel)]="email"
+            placeholder="Email"
+            class="rounded-xl px-3 py-2 text-sm text-slate-900 bg-white outline-none"
+          />
+          <input
+            name="password"
+            type="password"
+            [(ngModel)]="password"
+            placeholder="Password"
+            class="rounded-xl px-3 py-2 text-sm text-slate-900 bg-white outline-none"
+          />
+          <button type="submit" class="rounded-xl bg-slate-950 hover:bg-slate-900 px-4 py-2 text-sm font-semibold">
+            Sign In
+          </button>
+        </form>
+      </section>
+    }
+
+    @if (error(); as errMsg) {
+      <div class="rounded-xl border border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-4 text-sm text-rose-700 dark:text-rose-200 flex justify-between items-center">
+        <span>{{ errMsg }}</span>
+        <button type="button" (click)="loadProducts()" class="font-semibold underline">Retry</button>
+      </div>
+    }
+
+    @if (view() === 'shop') {
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 min-w-[200px]">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+          <input
+            [ngModel]="search()"
+            (ngModelChange)="onSearchChange($event)"
+            placeholder="Search products..."
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 pl-9 pr-3 py-2 text-sm outline-none focus:border-violet-500"
+          />
+        </div>
+        <select
+          [ngModel]="category()"
+          (ngModelChange)="onCategoryChange($event)"
+          class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm outline-none"
+        >
+          <option value="">All Categories</option>
+          @for (c of categories(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+        <button
+          type="button"
+          (click)="toggleFlashOnly()"
+          [class]="flashOnly()
+            ? 'px-3.5 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 border bg-amber-500 text-slate-950 border-amber-500'
+            : 'px-3.5 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+          Flash Sale
+        </button>
+      </div>
+
+      @if (loadingProducts()) {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+            <div class="h-72 rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 animate-pulse"></div>
+          }
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          @for (p of products(); track p.id) {
+            <article class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
+              <div
+                class="h-32 flex items-end justify-between p-4 text-white"
+                [style.background]="'linear-gradient(135deg, ' + p.accentColor + ', #0f172a)'"
+              >
+                <span class="text-[11px] font-mono opacity-80">{{ p.sku }}</span>
+                @if (p.isFlashSale) {
+                  <span class="rounded-full bg-amber-400 text-slate-950 px-2 py-0.5 text-[11px] font-bold">FLASH</span>
+                }
+              </div>
+              <div class="p-4 flex-1 flex flex-col gap-2">
+                <p class="text-xs font-medium text-violet-600 dark:text-violet-400">{{ p.category }} • ★ {{ p.rating }}</p>
+                <h3 class="font-semibold leading-snug">{{ p.title }}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 flex-1">{{ p.description }}</p>
+                <div class="flex items-end justify-between pt-2">
+                  <div>
+                    <span class="text-lg font-bold">${{ p.price }}</span>
+                    @if (p.compareAtPrice) {
+                      <span class="ml-2 text-xs text-slate-400 line-through">${{ p.compareAtPrice }}</span>
+                    }
+                    <p class="text-[11px] text-slate-500">{{ p.stock > 0 ? p.stock + ' left' : 'Sold out' }}</p>
+                  </div>
+                  <button
+                    type="button"
+                    [disabled]="p.stock === 0"
+                    (click)="addToCart(p)"
+                    class="rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 text-white px-3.5 py-2 text-xs font-semibold"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </article>
+          } @empty {
+            <p class="col-span-full text-center text-sm text-slate-500 py-10">No products match your filters.</p>
+          }
+        </div>
+      }
+    } @else {
+      <section class="space-y-4">
+        <h2 class="text-2xl font-bold">Orders</h2>
+        @for (o of orders(); track o.id) {
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2">
+            <div class="flex justify-between items-center">
+              <code class="font-bold">{{ o.orderNumber }}</code>
+              <span class="rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 px-2.5 py-0.5 text-xs font-semibold uppercase">
+                {{ o.status }}
+              </span>
+            </div>
+            <div class="text-sm text-slate-600 dark:text-slate-300 space-y-0.5">
+              @for (it of o.items; track it.sku) {
+                <p>{{ it.quantity }}× {{ it.title }} — ${{ it.lineTotal }}</p>
+              }
+            </div>
+            <p class="font-bold pt-1">Total: ${{ o.totalAmount }}</p>
+          </div>
+        } @empty {
+          <p class="text-sm text-slate-500">No orders placed yet.</p>
+        }
+      </section>
+    }
+  </main>
+
+  @if (cartOpen()) {
+    <div class="fixed inset-0 z-50 flex justify-end bg-slate-950/50 backdrop-blur-sm">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 h-full p-6 flex flex-col border-l border-slate-200 dark:border-slate-800">
+        <div class="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-800">
+          <h2 class="text-lg font-bold">Your Cart ({{ cartCount() }})</h2>
+          <button type="button" (click)="cartOpen.set(false)" aria-label="Close cart">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </button>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4 space-y-3">
+          @for (item of cart(); track item.id) {
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-slate-800 p-3">
+              <div>
+                <p class="text-sm font-semibold">{{ item.product.title }}</p>
+                <p class="text-xs text-slate-500">{{ item.quantity }} × ${{ item.product.price }}</p>
+              </div>
+              <button type="button" (click)="removeCartItem(item.id)" class="text-rose-500 p-1" aria-label="Remove item">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+              </button>
+            </div>
+          } @empty {
+            <p class="text-sm text-slate-500">Your cart is empty.</p>
+          }
+        </div>
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+          <div class="flex justify-between text-lg font-bold">
+            <span>Total</span>
+            <span>${{ cartTotal().toFixed(2) }}</span>
+          </div>
+          <button
+            type="button"
+            [disabled]="cart().length === 0 || checkingOut()"
+            (click)="checkout()"
+            class="w-full rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 text-white py-3 font-semibold"
+          >
+            {{ checkingOut() ? 'Reserving Inventory...' : 'Place Order (Atomic Reserve)' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (notice(); as msg) {
+    <div class="fixed bottom-4 right-4 z-50 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 text-sm font-medium shadow-xl inline-flex items-center gap-2">
+      <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
+      {{ msg }}
+    </div>
+  }
+</div>

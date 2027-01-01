@@ -1,13 +1,13 @@
 # ScaleCart
 
-High-concurrency e-commerce storefront and flash-sale API built with **React 19 + TypeScript + Vite + Tailwind CSS v4** (`frontend/`) and **Express + TypeScript + MongoDB + optional Redis** (`backend/`).
+High-concurrency e-commerce storefront and flash-sale API built with **Angular 22 + TypeScript + Tailwind CSS v4** (`frontend/`) and **Express + TypeScript + MongoDB + optional Redis** (`backend/`).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     Shopper["Shopper / Admin"]
-    FE["Frontend (React 19 + Vite + TS)"]
+    FE["Frontend (Angular 22 + Signals + TS)"]
     API["API (Express + TypeScript)"]
     DB[("MongoDB 7 / Atlas")]
     Cache[("Redis 7 / Upstash TLS (optional)")]
